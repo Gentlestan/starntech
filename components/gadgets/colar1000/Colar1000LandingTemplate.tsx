@@ -1,5 +1,6 @@
 
 import Head from "next/head";
+import Link from "next/link";
 import Colar1000TechnicalDetails from "./Colar1000TechnicalDetails";
 import Colar1000OrderForm from "./Colar1000OrderForm";
 import { useState, type ReactNode } from "react";
@@ -95,8 +96,19 @@ const [activeImage, setActiveImage] = useState(0);
       </Head>
 
       <main className="min-h-screen bg-white">
-        {/* HERO SECTION */}
-        <section className="bg-gradient-to-br from-gray-950 via-green-950 to-green-800 text-white">
+      {/* BACK TO SOLAR POWER STATIONS */}
+      <div className="max-w-7xl mx-auto px-5 pt-5">
+        <Link
+          href="/gadgets/solar-products"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-green-800 hover:text-green-950 transition-colors"
+        >
+          <span aria-hidden="true">←</span>
+          Back to Solar Power Stations
+        </Link>
+      </div>
+
+  {/* HERO SECTION */}
+  <section className="bg-gradient-to-br from-gray-950 via-green-950 to-green-800 text-white">
           <div className="max-w-7xl mx-auto px-5 py-16 md:py-24">
             <div className="max-w-3xl mx-auto text-center">
               <p className="text-sm font-bold uppercase tracking-widest text-green-300">
