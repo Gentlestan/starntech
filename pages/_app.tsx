@@ -1,3 +1,4 @@
+
 import "@/styles/globals.css";
 
 import Navbar from "@/components/layout/Navbar";
@@ -7,15 +8,35 @@ import GadgetsFooter from "@/components/gadgets/GadgetsFooter";
 
 import type { AppProps } from "next/app";
 import { useRouter } from "next/router";
+import { useEffect } from "react";
 import Script from "next/script";
+
+declare global {
+  interface Window {
+    fbq?: (...args: unknown[]) => void;
+  }
+}
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
   const isGadgetsPage = router.pathname.startsWith("/gadgets");
 
+  // Track PageView whenever the visitor navigates to another page.
+  useEffect(() => {
+    const handleRouteChange = () => {
+      window.fbq?.("track", "PageView");
+    };
+
+    router.events.on("routeChangeComplete", handleRouteChange);
+
+    return () => {
+      router.events.off("routeChangeComplete", handleRouteChange);
+    };
+  }, [router.events]);
+
   return (
     <>
-      {/* Meta Pixel */}
+      {/* Starntech Engineering Meta Pixel */}
       <Script
         id="meta-pixel"
         strategy="afterInteractive"
@@ -30,9 +51,7 @@ export default function App({ Component, pageProps }: AppProps) {
             s.parentNode.insertBefore(t,s)}(window, document,'script',
             'https://connect.facebook.net/en_US/fbevents.js');
 
-            fbq('init', '2326435488100673');
             fbq('init', '1054762187425411');
-
             fbq('track', 'PageView');
           `,
         }}
