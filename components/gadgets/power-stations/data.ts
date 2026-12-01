@@ -11,7 +11,7 @@ export const powerStationModels: Record<string, PowerStationModel> = {
     outputWatts: 300,
     batteryCapacityWh: 1004.8,
     batteryChemistry: "LiFePO4",
-    price: 280000,
+    price: 278000,
     images: [
       "/images/colar1000/neo-1.webp",
       "/images/colar1000/neo-2.webp",
@@ -64,7 +64,7 @@ export const powerStationModels: Record<string, PowerStationModel> = {
     outputWatts: 300,
     batteryCapacityWh: 1004.8,
     batteryChemistry: "LiFePO4",
-    price: 330000,
+    price: 328000,
     images: [
       "/images/colar1000/pro-1.webp",
       "/images/colar1000/pro-2.webp",
@@ -121,7 +121,7 @@ benefits: [
     outputWatts: 500,
     batteryCapacityWh: 1004.8,
     batteryChemistry: "LiFePO4",
-    price: 350000,
+    price: 346000,
     images: [
       "/images/colar1000/plus-1.webp",
       "/images/colar1000/plus-2.webp",
