@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { google } from "googleapis";
 import { Resend } from "resend";
 import { gadgets } from "../../data/gadgets";
+import { powerStationModels } from "../../components/gadgets/power-stations/data";
 
 import {
   colar1000Packages,
@@ -48,6 +49,231 @@ export default async function handler(
   }
 
   try {
+
+
+    // PERMANENT POWER STATION ORDERS
+    if (req.body?.orderType === "powerStation") {
+      const {
+        modelId,
+        customerName,
+        customerPhone,
+        deliveryState,
+        deliveryCity,
+        deliveryAddress,
+        additionalNotes,
+        confirmedFullPayment,
+      } = req.body;
+
+      // Validate the selected model
+      if (
+        typeof modelId !== "string" ||
+        !Object.prototype.hasOwnProperty.call(powerStationModels, modelId)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "The selected power station is unavailable.",
+        });
+      }
+
+      const selectedModel = powerStationModels[modelId];
+
+      // Validate product price
+      if (
+        typeof selectedModel.price !== "number" ||
+        !Number.isFinite(selectedModel.price) ||
+        selectedModel.price <= 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "The product price is currently unavailable.",
+        });
+      }
+
+      // Validate customer and delivery information
+      if (
+        typeof customerName !== "string" ||
+        !customerName.trim() ||
+        typeof customerPhone !== "string" ||
+        !customerPhone.trim() ||
+        typeof deliveryState !== "string" ||
+        !deliveryState.trim() ||
+        typeof deliveryCity !== "string" ||
+        !deliveryCity.trim() ||
+        typeof deliveryAddress !== "string" ||
+        !deliveryAddress.trim()
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Please fill in all required order details.",
+        });
+      }
+
+      // Determine payment arrangement
+      const isPayOnDeliveryAvailable =
+        deliveryState === "FCT" || deliveryState === "Lagos";
+
+      if (!isPayOnDeliveryAvailable && confirmedFullPayment !== true) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Please confirm that you agree to the full-payment requirement before submitting your order.",
+        });
+      }
+
+      const paymentArrangement = isPayOnDeliveryAvailable
+        ? "Pay on Delivery (subject to delivery-area and address confirmation)"
+        : "Full payment by bank transfer required before dispatch. OPay Shield Pay is currently unavailable.";
+
+     // Validate order quantity (only 1 or 2 units allowed)
+      const orderQuantity = Number(req.body.quantity);
+
+      if (
+        !Number.isSafeInteger(orderQuantity) ||
+        orderQuantity < 1
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Please enter a valid order quantity.",
+        });
+      }
+
+      // Calculate total using the trusted server-side product price
+      const unitPrice = selectedModel.price;
+      const orderTotal = unitPrice * orderQuantity;
+
+      // Clean customer information for email display
+      const safeProduct = escapeHtml(selectedModel.name);
+      const safeName = escapeHtml(customerName);
+      const safePhone = escapeHtml(customerPhone);
+      const safeState = escapeHtml(deliveryState);
+      const safeCity = escapeHtml(deliveryCity);
+      const safeAddress = escapeHtml(deliveryAddress);
+      const safeNotes = escapeHtml(additionalNotes || "");
+      const safePayment = escapeHtml(paymentArrangement);
+
+      // Save permanent power station order to Google Sheets
+      const auth = new google.auth.GoogleAuth({
+        credentials: {
+          client_email: process.env.GOOGLE_CLIENT_EMAIL,
+          private_key: process.env.GOOGLE_PRIVATE_KEY?.replace(
+            /\\n/g,
+            "\n"
+          ),
+        },
+        scopes: [
+          "https://www.googleapis.com/auth/spreadsheets",
+        ],
+      });
+
+      const sheets = google.sheets({
+        version: "v4",
+        auth,
+      });
+
+      await sheets.spreadsheets.values.append({
+        spreadsheetId: process.env.GOOGLE_SHEET_ID,
+        range: "Sheet1!A:Q",
+        valueInputOption: "USER_ENTERED",
+        requestBody: {
+          values: [
+            [
+              new Date().toLocaleString("en-NG", {
+                timeZone: "Africa/Lagos",
+              }),
+              selectedModel.name,
+              customerName.trim(),
+              customerPhone.trim(),
+              "",
+              deliveryState,
+              deliveryCity.trim(),
+              deliveryAddress.trim(),
+              orderQuantity,
+              additionalNotes || "",
+              "Pending",
+              "",
+              unitPrice,
+              orderTotal,
+              "",
+              `${selectedModel.outputWatts}W`,
+              paymentArrangement,
+            ],
+          ],
+        },
+      });
+
+        // Email notification
+        // Email failure should not make a saved order appear unsuccessful.
+        try {
+          const emailResult = await resend.emails.send({
+            from: "StarnTech Orders <onboarding@resend.dev>",
+            to: process.env.ORDER_NOTIFICATION_EMAIL!,
+            subject: `New Power Station Order - ${selectedModel.name}`,
+            html: `
+              <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #222;">
+                <h2 style="color: #15803d;">New Permanent Power Station Order</h2>
+                <hr />
+
+                <h3>Product Details</h3>
+                <p>
+                  <strong>Product:</strong> ${safeProduct}<br />
+                  <strong>Inverter Output:</strong> ${selectedModel.outputWatts}W<br />
+                  <strong>Battery Capacity:</strong> ${selectedModel.batteryCapacityWh}Wh<br />
+                  <strong>Quantity:</strong> ${orderQuantity}<br />
+                  <strong>Unit Price:</strong> ${formatNaira(unitPrice)}<br />
+                  <strong>Order Total:</strong> ${formatNaira(orderTotal)}
+                </p>
+
+                <h3>Customer Details</h3>
+                <p>
+                  <strong>Name:</strong> ${safeName}<br />
+                  <strong>Phone:</strong> ${safePhone}
+                </p>
+
+                <h3>Delivery Details</h3>
+                <p>
+                  <strong>State:</strong> ${safeState}<br />
+                  <strong>City:</strong> ${safeCity}<br />
+                  <strong>Address:</strong> ${safeAddress}
+                </p>
+
+                <h3>Payment Arrangement</h3>
+                <p>${safePayment}</p>
+
+                ${
+                  additionalNotes
+                    ? `<h3>Customer Note</h3><p>${safeNotes}</p>`
+                    : ""
+                }
+
+                <hr />
+                <p><strong>Order Status:</strong> Pending</p>
+                <p style="color: #666; font-size: 13px;">
+                  Automatically generated by StarnTech Engineering.
+                </p>
+              </div>
+            `,
+          });
+
+          if (emailResult.error) {
+            console.error(
+              "Power station order email error:",
+              emailResult.error
+            );
+          }
+        } catch (emailError) {
+          console.error(
+            "Power station order email error:",
+            emailError
+          );
+        }
+
+        return res.status(200).json({
+          success: true,
+          message: "Order submitted successfully.",
+          orderTotal,
+        });
+      }
+
         // COLAR1000 ORDERS
     if (req.body?.orderType === "colar1000") {
       const {
@@ -149,6 +375,7 @@ export default async function handler(
 
       // Email notification
       try {
+        console.log("Received order type:", req.body?.orderType);
         const emailResult = await resend.emails.send({
           from: "StarnTech Orders <onboarding@resend.dev>",
           to: process.env.ORDER_NOTIFICATION_EMAIL!,

@@ -2,30 +2,38 @@
 import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
-import { colar1000Packages } from "@/data/colar1000";
+import { powerStationModels } from "@/components/gadgets/power-stations/data";
 
 const products = [
   {
-    ...colar1000Packages.neo,
+    ...powerStationModels.neo,
     image: "/images/colar1000/neo-1.webp",
     href: "/gadgets/solar-solutions/colar1000-neo",
     description:
       "A 300W portable solar power station for everyday backup power needs.",
   },
   {
-    ...colar1000Packages.pro,
+    ...powerStationModels.pro,
     image: "/images/colar1000/pro-1.webp",
     href: "/gadgets/solar-solutions/colar1000-pro",
     description:
       "A 300W portable solar power station with the Colar1000 Pro design.",
   },
   {
-    ...colar1000Packages.plus,
+    ...powerStationModels.plus,
     image: "/images/colar1000/plus-1.webp",
     href: "/gadgets/solar-solutions/colar1000-plus",
     description:
       "A 500W portable solar power station for a wider range of household loads.",
   },
+
+  {
+  ...powerStationModels.colar2000,
+  image: "/images/power-stations/colar2000-1.webp",
+  href: "/gadgets/solar-solutions/colar2000",
+  description:
+    "A 1,000W portable solar power station with a 2,009.6Wh LiFePO4 battery.",
+},
 ];
 
 export default function SolarProductsPage() {
@@ -35,7 +43,7 @@ export default function SolarProductsPage() {
         <title>Colar Solar Power Stations | Starntech</title>
         <meta
           name="description"
-          content="Explore Colar1000 Neo, Pro and Plus portable solar power stations. Compare their inverter outputs, package prices and current free solar fan offer."
+          content="Explore Colar1000 Neo, Pro and Plus portable solar power stations. Compare their inverter outputs, battery capacities and individual prices."
         />
         <meta
           property="og:title"
@@ -91,8 +99,9 @@ export default function SolarProductsPage() {
             </h2>
 
             <p className="text-gray-600 mt-4 leading-7">
-              Each package comes with a FREE 18-inch Colar Solar Fan.
-              Select a model below to see its features and full details.
+              Each model is sold individually. Select a power station
+              below to explore its features, specifications and ordering
+              details.
             </p>
           </div>
 
@@ -121,12 +130,11 @@ export default function SolarProductsPage() {
                 <div className="p-6">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs font-bold uppercase tracking-wider text-green-700">
-                      {product.output} Output
+                      {product.outputWatts}W Output
                     </span>
 
                     <span className="text-xs font-semibold text-gray-500">
-                      {product.quantity}{" "}
-                      {product.quantity === 1 ? "Unit" : "Units"}
+                      1 Unit
                     </span>
                   </div>
 
@@ -140,32 +148,18 @@ export default function SolarProductsPage() {
 
                   <div className="mt-5 rounded-xl bg-green-50 border border-green-100 p-4">
                     <p className="text-xs font-bold uppercase tracking-wide text-green-800">
-                      Package Price
+                      Individual Price
                     </p>
 
                     <p className="text-3xl font-extrabold text-gray-950 mt-1">
-                      ₦{product.price.toLocaleString("en-NG")}
+                      {product.price !== null
+                        ? `₦${product.price.toLocaleString("en-NG")}`
+                        : "Price unavailable"}
                     </p>
 
                     <p className="text-xs text-gray-600 mt-1">
-                      {product.quantity}{" "}
-                      {product.quantity === 1 ? "unit" : "units"} in this package
+                      Price for one unit
                     </p>
-                  </div>
-
-                  <div className="flex items-start gap-3 mt-5">
-                    <span className="text-xl" aria-hidden="true">
-                      🎁
-                    </span>
-
-                    <div>
-                      <p className="font-bold text-sm text-gray-900">
-                        {product.freeGift}
-                      </p>
-                      <p className="text-xs text-gray-500 mt-1">
-                        Included with this package
-                      </p>
-                    </div>
                   </div>
 
                   <Link
