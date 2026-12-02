@@ -71,7 +71,9 @@ export default function PowerStationOrderForm({
   const [errorMessage, setErrorMessage] = useState("");
 
   const isPayOnDeliveryAvailable =
-    deliveryState === "FCT" || deliveryState === "Lagos";
+  deliveryState === "FCT" ||
+  deliveryState === "Lagos" ||
+  deliveryState === "Rivers";
 
   const canSubmit =
     customerName.trim() &&
@@ -363,17 +365,21 @@ export default function PowerStationOrderForm({
                 </h4>
 
                 {isPayOnDeliveryAvailable ? (
-                  <p className="mt-2 text-sm text-gray-700">
-                    Pay on Delivery is available in eligible areas of{" "}
-                    {deliveryState === "FCT" ? "Abuja" : "Lagos"}, subject to
-                    delivery-area and address confirmation.
-                  </p>
-                ) : (
-                  <p className="mt-2 text-sm text-gray-700">
-                    Full payment by bank transfer is required before dispatch
-                    for orders outside Abuja and Lagos.
-                  </p>
-                )}
+                <p className="mt-2 text-sm text-gray-700">
+                  Pay on Delivery is available in eligible areas of{" "}
+                  {deliveryState === "FCT"
+                    ? "Abuja"
+                    : deliveryState === "Lagos"
+                      ? "Lagos"
+                      : "Rivers State"},
+                  subject to delivery-area and address confirmation.
+                </p>
+              ) : (
+                <p className="mt-2 text-sm text-gray-700">
+                  Full payment by bank transfer is required before dispatch
+                  for orders outside Abuja, Lagos and Rivers State.
+                </p>
+              )}
               </div>
             )}
 
@@ -437,10 +443,9 @@ export default function PowerStationOrderForm({
             >
               Payment Confirmation
             </h3>
-
             <p className="mt-4 text-sm leading-6 text-gray-600">
-              Orders delivered outside Abuja and Lagos require full payment
-              by bank transfer before dispatch.
+              Orders delivered outside Abuja FCT, Lagos and Rivers State
+              require full payment by bank transfer before dispatch.
             </p>
 
             <p className="mt-3 text-sm font-semibold text-gray-800">

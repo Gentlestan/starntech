@@ -53,11 +53,10 @@ export default function PowerStationOrderCTA({
             >
               Order Now
             </a>
-
             <p className="text-sm text-gray-500 mt-5 leading-6">
-              Pay on Delivery is available in eligible areas of Abuja and
-              Lagos, subject to address confirmation. Other states require
-              full payment before dispatch.
+              Pay on Delivery is available in eligible areas of Abuja FCT,
+              Lagos and Port Harcourt, subject to address confirmation.
+              Other states require full payment before dispatch.
             </p>
           </div>
         </div>
