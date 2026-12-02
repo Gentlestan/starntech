@@ -205,7 +205,7 @@ faqItems: [
         description:
           "An illustrative combination of appliances with a combined running load of approximately 515W.",
         appliances: [
-          { name: "Refrigerator", watts: 150, quantity: 1 },
+          { name: "Inverter Refrigerator", watts: 150, quantity: 1 },
           { name: "LED Bulbs", watts: 10, quantity: 8 },
           { name: "Laptop", watts: 65, quantity: 1 },
           { name: "Television", watts: 100, quantity: 1 },
