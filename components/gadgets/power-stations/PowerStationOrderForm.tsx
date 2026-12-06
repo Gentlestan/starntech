@@ -62,6 +62,8 @@ export default function PowerStationOrderForm({
   const [deliveryCity, setDeliveryCity] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [additionalNotes, setAdditionalNotes] = useState("");
+  const [acknowledgedPanelExclusion, setAcknowledgedPanelExclusion] =
+  useState(false);
 
   const [showPaymentConfirmation, setShowPaymentConfirmation] =
     useState(false);
@@ -82,7 +84,8 @@ export default function PowerStationOrderForm({
     deliveryCity.trim() &&
     deliveryAddress.trim() &&
     model.price !== null &&
-    model.price > 0;
+    model.price > 0 &&
+    acknowledgedPanelExclusion;
 
  const submitOrder = async (paymentConfirmed = confirmedFullPayment) => {
     if (isSubmitting || !canSubmit) return;
@@ -230,11 +233,51 @@ export default function PowerStationOrderForm({
             </div>
           </div>
 
+          <div className="border-b border-amber-200 bg-amber-50 p-5 md:p-7">
+          <h3 className="font-bold text-amber-900">
+            IMPORTANT: SOLAR PANEL NOT INCLUDED
+          </h3>
+
+          <p className="mt-2 text-sm leading-6 text-gray-800">
+            The displayed price is for the power station only. You will need to
+            purchase a compatible solar panel separately if you intend to charge it
+            using solar energy.
+          </p>
+
+          <p className="mt-2 text-sm leading-6 text-gray-800">
+            Starntech can recommend an appropriate panel for your power station.
+          </p>
+
+          <p className="mt-2 text-sm leading-6 text-gray-800">
+            <strong>For customers in Abuja FCT:</strong> We can also supply a
+            suitable solar panel and arrange installation if required. Panel and
+            installation costs are quoted separately.
+          </p>
+        </div>
+
           <form
             ref={formRef}
             onSubmit={handleSubmit}
             className="space-y-5 p-5 md:p-7"
           >
+            <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={acknowledgedPanelExclusion}
+                onChange={(event) =>
+                  setAcknowledgedPanelExclusion(event.target.checked)
+                }
+                required
+                className="mt-1 h-4 w-4 shrink-0 accent-blue-700"
+              />
+              <span className="text-sm leading-6 text-gray-700">
+              I understand that the displayed price covers the power station only.
+              A compatible solar panel is not included and must be purchased
+              separately if I intend to charge the power station using solar energy.
+            </span>
+            </label>
+          </div>
             <div>
               <label
                 htmlFor="power-customer-name"
