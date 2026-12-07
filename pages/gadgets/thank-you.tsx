@@ -6,6 +6,7 @@ export default function ThankYouPage() {
 const router = useRouter();
 const isColar1000 = router.query.product === "colar1000";
 const isPowerStation = router.query.product === "powerStation";
+const isSolarFan = router.query.product === "solarFan";
 
 const orderQuantity =
   typeof router.query.quantity === "string" &&
@@ -40,15 +41,19 @@ const selectedPowerStation =
 
 const productName = isPowerStation
   ? selectedPowerStation || "Colar1000 Power Station"
-  : isColar1000
-    ? "Colar1000 Solar Power Station"
-    : "V380 Max 4G Solar Security Camera";
+  : isSolarFan
+    ? "ColarHome Solar Rechargeable Fan"
+    : isColar1000
+      ? "Colar1000 Solar Power Station"
+      : "V380 Max 4G Solar Security Camera";
 
-const orderLink = isPowerStation
-  ? "/gadgets/solar-products"
-  : isColar1000
-    ? "/gadgets/solar-solutions/colar1000"
-    : "/gadgets/v380-solar-camera";
+const orderLink = isSolarFan
+  ? "/gadgets/colarhome-solar-rechargeable-fan"
+  : isPowerStation
+    ? "/gadgets/solar-products"
+    : isColar1000
+      ? "/gadgets/solar-solutions/colar1000"
+      : "/gadgets/v380-solar-camera";
 
   return (
     <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
@@ -122,9 +127,11 @@ const orderLink = isPowerStation
               ? isPowerStationPayOnDelivery
                 ? "Pay on Delivery is available in eligible areas of Abuja and Lagos, subject to delivery-area and address confirmation."
                 : "Full payment by bank transfer is required before dispatch."
-              : isColar1000
-                ? "We confirm your payment and delivery arrangement based on your location."
-                : "You pay when your order is delivered."}
+              : isSolarFan
+            ? "You pay when your solar fan is delivered. Free nationwide delivery applies."
+            : isColar1000
+              ? "We confirm your payment and delivery arrangement based on your location."
+              : "You pay when your order is delivered."}
           </span>
           </div>
           </div>

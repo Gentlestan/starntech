@@ -109,8 +109,12 @@ export default function GadgetOrderForm({
         }
       }
 
-      window.location.href = "/gadgets/thank-you";
-    } catch (error) {
+      const isSolarFan = productName.toLowerCase().includes("colarhome");
+
+    window.location.href = isSolarFan
+      ? "/gadgets/thank-you?product=solarFan"
+      : "/gadgets/thank-you";
+        } catch (error) {
       console.error("Order submission error:", error);
 
       alert(
