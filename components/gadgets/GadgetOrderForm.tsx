@@ -21,7 +21,16 @@ export default function GadgetOrderForm({
 
   const formRef = useRef<HTMLFormElement>(null);
 
-  const total = price * quantity;
+ const isV380 =
+  productName === "V380 Max 4G Solar Security Camera";
+
+const total = isV380
+  ? 75000 + (quantity - 1) * 70000
+  : price * quantity;
+
+const savings = isV380
+  ? quantity * 75000 - total
+  : 0;
 
   useEffect(() => {
     const resetOrderForm = () => {

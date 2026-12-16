@@ -569,8 +569,13 @@ export default async function handler(
       orderColour = colour;
     }
 
-    // Calculate total using the trusted server-side price
-    const orderTotal = unitPrice * orderQuantity;
+   // Calculate total using trusted server-side pricing
+const isV380 =
+  product === "V380 Max 4G Solar Security Camera";
+
+const orderTotal = isV380
+  ? 75000 + (orderQuantity - 1) * 70000
+  : unitPrice * orderQuantity;
 
     // Clean customer information for email display
     const safeProduct = escapeHtml(product);
